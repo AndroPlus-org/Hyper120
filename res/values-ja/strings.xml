@@ -300,7 +300,7 @@
     <string name="plus_honest">120Hz化の基本機能はずっと無料です。Hyper120が解除するのはHyperOSの60Hz制限で、ゲーム内部のFPS上限は回避できません。</string>
     <string name="log_empty">まだ記録はありません。適用や選択などの操作がここに表示されます。</string>
     <string name="cl_53_title">5.3 · Xiaomi以外への第一歩</string>
-    <string name="cl_53_1">Pixel、Nothing、Motorola、Honor、Huawei、Tecno、Infinix、vivo、iQOOに試験対応</string>
+    <string name="cl_53_1">Samsung、OnePlus、Oppo、Realme、Pixel、Nothing、Motorola、Honor、Huawei、Tecno、Infinix、vivo、iQOOに試験対応</string>
     <string name="cl_53_2">デブロートの新しいページ：検索、絞り込み、複数アプリの一括操作</string>
     <string name="cl_53_3">デブロートで使用中のアプリをロックし、復元できるプリインストールアプリだけを削除</string>
     <string name="cl_53_4">本体に拒否された要求を、確認で合格と判定しないように変更</string>
