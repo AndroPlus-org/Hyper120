@@ -69,7 +69,7 @@ final class Catalog {
         }).start();
     }
 
-    /** Picks en / es / in from a {"en":..,"es":..,"in":..} object for the app's current language. */
+    /** Picks en / es / in / ja from a {"en":..,"es":..,"in":..,"ja":..} object for the app's current language. */
     static String tr(Context c, JSONObject o) {
         if (o == null) return "";
         String lang = c.getResources().getConfiguration().getLocales().get(0).getLanguage();
