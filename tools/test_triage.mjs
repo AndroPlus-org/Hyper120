@@ -55,6 +55,7 @@ const form = (answer) => ({ text: `### What happened in the Hyper120 test?\n\n${
 const reached = "The test reached the requested rate or higher", below = "The test stayed below the requested rate";
 assert.equal((await run("[Compatibility] Xiaomi 14 (houji) - Works (118 FPS)")).state, "closed", "the app's own title");
 assert.equal((await run("[Compatibility] Redmi 14C", form(reached))).state, "closed");
+assert.equal((await run("[Compatibility] vivo iPA2691 (DPD2605) - Not applied (165 FPS at 90 Hz)")).state, "open");
 for (const t of ["isn't working", "never works", "works only at 60", "- Working"]) {
   assert.equal((await run("[Compatibility] Redmi 14C " + t)).state, "open", t);
   assert.equal((await run("[Compatibility] Redmi 14C " + t, form(below))).state, "open", t + ", below");

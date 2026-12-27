@@ -871,7 +871,7 @@ final class ToolsTab {
                 java.util.Arrays.sort(sorted);
                 measured = 1e9f / sorted[n / 2];
             }
-            boolean ok = !Backend.refused(a) && hz >= fps - 1 && measured >= fps * 0.93f;
+            boolean ok = !Backend.refused(a) && !Backend.ignored(a, fps, hz) && hz >= fps - 1 && measured >= fps * 0.93f;
             results.add(new Item(G_SWEEP, ok, fps > 120, s(R.string.chk_sweep, fps),
                 String.format(Locale.US, "%d Hz · %.1f FPS", hz, measured)));
             sweepLog.append(String.format(Locale.US, "%dHz → display %dHz, measured %.1f FPS%n", fps, hz, measured));

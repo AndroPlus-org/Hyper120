@@ -349,7 +349,7 @@ public class BackendTest {
         assertEquals(7, p.readLong());
         assertEquals("FixRate", p.readString());
         assertEquals("Hyper120", p.readString());
-        int[] want = {-1, 0, 144, 0, 0, 0, -1, 0, 0, 0, 14, 0, 0};
+        int[] want = {-1, 0, 144, 0, 0, 0, 100, 0, 0, 0, 14, 0, 0};
         for (int w : want) assertEquals(w, p.readInt());
         assertEquals(0, p.dataAvail());
         p.recycle();
@@ -406,6 +406,19 @@ public class BackendTest {
     private void sixtyHzScreen() {
         android.view.Display.Mode m = app.getSystemService(android.hardware.display.DisplayManager.class).getDisplay(0).getMode();
         org.robolectric.shadows.ShadowDisplayManager.setSupportedModes(0, mode(1, m.getPhysicalWidth(), m.getPhysicalHeight(), 60f));
+    }
+
+    /** An iQOO Pad Ultra ran at its own 165 Hz while 90 was asked for, and the check called that a pass. */
+    @Test public void fasterThanAskedIsNotOurDoing() {
+        ShadowBuild.setManufacturer("google");
+        ShadowBuild.setBrand("google");
+        assertTrue(Backend.ignored(app, 90, 165f));
+        assertTrue(Backend.ignored(app, 60, 120f));
+        assertFalse(Backend.ignored(app, 120, 120.00001f));
+        assertFalse(Backend.ignored(app, 144, 144.00002f));
+        assertFalse("too low is another verdict", Backend.ignored(app, 120, 60f));
+        install("com.miui.powerkeeper");
+        assertFalse("the window asks for the rate itself there", Backend.ignored(app, 90, 120f));
     }
 
     /** Xiaomi must work exactly as before the other brands were added. */

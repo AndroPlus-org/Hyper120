@@ -257,10 +257,15 @@ final class CheckPage implements Choreographer.FrameCallback {
         if (collectedNs < 1_500_000_000L) return;
         setReportReady(reportReady(collectedNs, measuredFps));
         Tabs.valueOf(tDisplay).setText(s(R.string.hz_value, Math.round(displayHz)));
-        boolean high = !Backend.refused(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
+        boolean ignored = Backend.ignored(a, expected, displayHz);
+        boolean high = !ignored && !Backend.refused(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
         if (!FpsApplier.isSupported(a)) {
             UiHelper.setChip(a, chip, s(R.string.v_not_supported), UiHelper.COL_WARN);
             verdict.setText(s(R.string.v_not_supported_body));
+        } else if (ignored) {
+            if (collectedNs < 3_000_000_000L) return;   // the switch may still be on its way
+            UiHelper.setChip(a, chip, s(R.string.check_fail_title_unknown, expected), UiHelper.COL_ERROR);
+            verdict.setText(s(R.string.brand_refused_body));
         } else if (expected <= 60) {
             UiHelper.setChip(a, chip, s(R.string.v_testing60), UiHelper.COL_PRIMARY);
             verdict.setText(s(R.string.v_testing60_body));
@@ -307,7 +312,9 @@ final class CheckPage implements Choreographer.FrameCallback {
         if (!reportReady(collectedNs, measuredFps)) return;
         try {
             int expected = Math.min(testFps, maxHz);
-            String v = issueVerdict(expected, displayHz, measuredFps, testFps);
+            String v = Backend.refused(a) || Backend.ignored(a, expected, displayHz)
+                ? "Not applied (" + Math.round(measuredFps) + " FPS at " + testFps + " Hz)"
+                : issueVerdict(expected, displayHz, measuredFps, testFps);
             String title = "[Compatibility] " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ") - " + v;
             String body = "### Device & Tester Output\n```\n" + report() + "\n```\n\n### Games Tested & Notes\n- Games tested:\n";
             UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + URLEncoder.encode(title, "UTF-8")

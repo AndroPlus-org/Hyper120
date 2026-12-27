@@ -2328,7 +2328,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
     private void onCheckDone(int fps, int displayHz, float measured) {
         check = null;
-        int verdict = checkVerdict(fps, displayHz, measured);
+        boolean ignored = Backend.ignored(this, fps, displayHz);
+        int verdict = ignored ? CHECK_FAIL : checkVerdict(fps, displayHz, measured);
         boolean verified = verdict == CHECK_VERIFIED;
         boolean partial = verdict == CHECK_PARTIAL;
         boolean raiseSetting = partial && phoneSettingBelow(fps, FpsApplier.getSystemRefreshSetting(this));
@@ -2361,7 +2362,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         boolean refreshLow = FpsApplier.isRateLocked(this, fps);
         int bodyRes = verified ? R.string.check_result_scope
             : partial ? (raiseSetting ? R.string.check_partial_raise : R.string.check_partial_choose)
-            : refreshLow ? R.string.check_fail_refresh : R.string.check_fail_body;
+            : refreshLow ? R.string.check_fail_refresh : ignored ? R.string.brand_refused_body : R.string.check_fail_body;
         TextView body = UiHelper.text(this, partial && !raiseSetting ? getString(bodyRes, displayHz) : getString(bodyRes),
             13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         body.setLineSpacing(dp(3), 1f);
