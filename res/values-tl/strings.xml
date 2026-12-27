@@ -528,4 +528,8 @@
     <string name="beta_title">Paparating sa Google Play</string>
     <string name="beta_body">One-tap updates, photo themes at session history. Mauuna ang mga tester.</string>
     <string name="beta_join">Mag-sign up bilang tester</string>
+    <string name="freefire_title">Nasa 60 pa rin ang Free Fire?</string>
+    <string name="freefire_sub">Ano ang puwedeng gawin, at aling phone ang mas mataas</string>
+    <string name="brand_tip_title">Baka manatili sa 60 ang games</string>
+    <string name="brand_tip_body">Nililimitahan ng Android 15 pataas ang maraming game sa 60 FPS. Maaalis lang ito ng Hyper120 kapag may Shizuku.</string>
 </resources>

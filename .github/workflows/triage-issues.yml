@@ -57,13 +57,16 @@ jobs:
               // a typed name is never repeated as is: no links, mentions or formatting
               const typed = title.replace(/^\[Game\]\s*/i, "").replace(/\s+-\s+Stuck at.*$/i, "").replace(/[^\p{L}\p{N} :.'’-]/gu, "").replace(/[.:]+(?=\S)/g, " ").trim().slice(0, 50);
               const name = game?.name || typed || "this game";
-              const asked = body.match(/Configured request:\s*(\d+) Hz/);
+              // older apps wrote these lines in the phone's language, with its own digits
+              const plain = body.replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]/g, (d) => String(d.charCodeAt(0) - (d >= "\u0966" ? 0x966 : d >= "\u06f0" ? 0x6f0 : 0x660)));
+              const asked = plain.match(/^[^\n]{2,30} \u2022 [^\n]*?(\d+) Hz\s*$/m);
+              const unticked = /^(Unselected|Sin seleccionar|Tidak dipilih|Desmarcado|Hindi napili|Chưa chọn|未選択|नहीं चुना)( |\s*$)/m;
               let text = "Something on the phone or in the game is still holding it at 60. Go through the five things that can do it:";
               let page = known.pages.stuck;
               if (game?.cap === 60) {
                 text = `${name} limits itself to 60 FPS, so Hyper120 can't raise it. You can look up other games here:`;
                 page = known.pages.limits;
-              } else if (/^Unselected\b/m.test(body)) {
+              } else if (unticked.test(body)) {
                 text = "Your report says the game isn't ticked in Hyper120. Tick it, tap Apply and try a match again. Still at 60? Check these:";
               } else if (asked && Number(asked[1]) <= 60) {
                 text = `Your report says Hyper120 was asking for ${Number(asked[1])} Hz. Pick 90 or 120, tap Apply and try a match again. Still at 60? Check these:`;
@@ -96,17 +99,25 @@ jobs:
               return;
             }
 
-            if (/PowerKeeper missing/i.test(title)) {
+            if (/PowerKeeper missing/i.test(title) && !/Method:/.test(issue.body || "")) {
               await addLabels(["unsupported-device"]);
               await closeIssue(
                 "not_planned",
-                "Thanks for trying Hyper120! Your device does not have **Xiaomi PowerKeeper**, which Hyper120 requires. Only Xiaomi / Redmi / POCO phones running MIUI or HyperOS are supported."
+                "Thanks for trying Hyper120! This phone isn't supported yet. Xiaomi, Redmi and POCO work best, and support for other brands is new: please try the latest version and report again if Home shows an \"Experimental\" card."
               );
               return;
             }
 
             if (/^\[Game\]/i.test(title)) {
               const labels = ["game"];
+              if (/Works (above|at upto)/i.test(title) && /^- Override refused:/m.test(issue.body || "")) {   // the phone reached it without Hyper120
+                labels.push("brand-refused");
+                await addLabels(labels);
+                if (!(await answered())) {
+                  await github.rest.issues.createComment({ owner, repo, issue_number, body: "Thanks for testing! Your phone turned down Hyper120's request, so the speed you saw came from the phone itself. Please update to the latest version and try again. If it's still refused, send a new report: it now shows the exact reason.\n\n" + MARK });
+                }
+                return;
+              }
               if (/Works (above|at upto)/i.test(title)) {
                 labels.push("works");
                 await addLabels(labels);

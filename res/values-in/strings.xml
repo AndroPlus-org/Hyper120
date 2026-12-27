@@ -532,4 +532,8 @@
     <string name="beta_title">Segera hadir di Google Play</string>
     <string name="beta_body">Update sekali ketuk, tema foto, dan riwayat sesi. Penguji dapat lebih dulu.</string>
     <string name="beta_join">Daftar jadi penguji</string>
+    <string name="freefire_title">Free Fire masih 60?</string>
+    <string name="freefire_sub">Yang bisa kamu lakukan, dan HP mana yang bisa lebih tinggi</string>
+    <string name="brand_tip_title">Game mungkin tetap 60</string>
+    <string name="brand_tip_body">Android 15 ke atas menahan banyak game di 60 FPS. Hyper120 hanya bisa membukanya dengan Shizuku.</string>
 </resources>

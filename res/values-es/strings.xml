@@ -533,4 +533,8 @@
     <string name="beta_title">Pronto en Google Play</string>
     <string name="beta_body">Actualizaciones con un toque, temas con foto e historial de sesiones. Los testers lo reciben primero.</string>
     <string name="beta_join">Apúntate para probarla</string>
+    <string name="freefire_title">¿Free Fire sigue a 60?</string>
+    <string name="freefire_sub">Qué puedes hacer y qué teléfonos llegan más alto</string>
+    <string name="brand_tip_title">Los juegos pueden quedarse a 60</string>
+    <string name="brand_tip_body">Android 15 y posteriores limitan muchos juegos a 60 FPS. Hyper120 solo puede quitar ese límite con Shizuku.</string>
 </resources>

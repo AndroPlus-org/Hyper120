@@ -33,6 +33,7 @@ public class BackendTest {
     private final Map<String, String> phone = new HashMap<>();
     private final List<String> cmds = new ArrayList<>();
     private boolean shellFails;
+    private String noise = "";
     private Application app;
 
     @Before public void setUp() {
@@ -61,6 +62,7 @@ public class BackendTest {
     private Shell.Result run(String all) {
         cmds.add(all);
         if (shellFails) return new Shell.Result(1, "denied");
+        if (all.startsWith("settings get")) return new Shell.Result(0, noise + phone.getOrDefault(all.split(" ")[3], "null") + "\n");
         StringBuilder out = new StringBuilder();
         for (String cmd : all.split(" && ")) {
             String[] w = cmd.split(" ");
@@ -114,12 +116,79 @@ public class BackendTest {
     @Test public void nothingIsWrittenWhenSettingsCannotBeRead() {
         shellFails = true;
         assertNotNull(((SettingsBackend) Backend.ANDROID).pin(app, GAME, 120));
-        assertEquals(1, cmds.size());
-        assertTrue(cmds.get(0).startsWith("settings get"));
+        for (String cmd : cmds) assertFalse(cmd, cmd.contains("settings put"));
         shellFails = false;
         phone.put("peak_refresh_rate", "1;reboot");
         assertNotNull(((SettingsBackend) Backend.ANDROID).pin(app, GAME, 120));
-        assertFalse(Backend.ANDROID instanceof FollowBackend && ((FollowBackend) Backend.ANDROID).dirty(app));
+        assertTrue(((FollowBackend) Backend.ANDROID).unpin(app));
+        for (String cmd : cmds) assertFalse(cmd, cmd.contains("settings put"));
+        assertFalse(((FollowBackend) Backend.ANDROID).dirty(app));
+    }
+
+    /** Android's 60 FPS limit on games is lifted even when the screen settings can't be read, and put back. */
+    @Test @Config(sdk = 35) public void theGameLimitDoesNotDependOnTheSettings() {
+        SettingsBackend b = (SettingsBackend) Backend.ANDROID;
+        String free = "com.dts.freefireth";
+        GameCaps.init(app);
+        SettingsBackend.shell = (c, cmd) -> {
+            cmds.add(cmd);
+            return cmd.startsWith("cmd game") ? new Shell.Result(0, "") : new Shell.Result(1, "denied");
+        };
+        assertEquals("could not read peak_refresh_rate (1): denied", b.pin(app, free, 120));
+        assertEquals("cmd game set --fps 120 " + free, cmds.get(0));
+        assertEquals(free + " raised to 120", b.gameLimit(app));
+        assertTrue("the limit still has to be put back", b.dirty(app));
+        cmds.clear();
+        assertTrue(b.unpin(app));
+        assertEquals("settings it never saved are left alone", 1, cmds.size());
+        assertTrue(cmds.get(0).startsWith("cmd game set --fps 0 " + free));
+        assertFalse(b.dirty(app));
+    }
+
+    @Test @Config(sdk = 35) public void aRefusedGameLimitIsInTheReport() {
+        SettingsBackend b = (SettingsBackend) Backend.ANDROID;
+        GameCaps.init(app);
+        SettingsBackend.shell = (c, cmd) -> cmd.startsWith("cmd game") ? new Shell.Result(255, "not of game type") : run(cmd);
+        assertNull("the screen settings still went through", b.pin(app, "com.dts.freefireth", 120));
+        assertEquals("com.dts.freefireth refused (255): not of game type", b.gameLimit(app));
+        assertTrue(b.unpin(app));
+    }
+
+    @Test public void anExtraLineFromTheRomDoesNotStopIt() {
+        noise = "WARNING: linker: something\n";
+        assertNull(((SettingsBackend) Backend.ANDROID).pin(app, GAME, 120));
+        assertTrue(((SettingsBackend) Backend.ANDROID).unpin(app));
+        assertEquals("120.0", phone.get("peak_refresh_rate"));
+    }
+
+    @Test public void theReasonIsNamed() {
+        shellFails = true;
+        assertEquals("could not read peak_refresh_rate (1): denied", ((SettingsBackend) Backend.ANDROID).pin(app, GAME, 120));
+    }
+
+    @Test public void aRefusedRateIsAskedForAgain() {
+        int[] tries = {0};
+        FollowBackend b = new FollowBackend("test", "Test") {
+            @Override String pin(Context c, String pkg, int hz) { return ++tries[0] == 1 ? "not yet" : null; }
+            @Override boolean unpin(Context c) { return true; }
+            @Override boolean dirty(Context c) { return false; }
+        };
+        b.apply(app, Collections.singletonMap(GAME, 120), false);
+        b.follow(app, GAME);
+        assertEquals("not yet", FpsApplier.sendRefusal(app));
+        b.follow(app, GAME);
+        assertNull(FpsApplier.sendRefusal(app));
+        b.follow(app, GAME);
+        assertEquals("once it is on, it is not sent again", 2, tries[0]);
+    }
+
+    @Test public void reportsNeverCarryThePhonesPersonalName() {
+        android.provider.Settings.Global.putString(app.getContentResolver(), "device_name", "Alex's phone");
+        ShadowBuild.setManufacturer("samsung");
+        ShadowBuild.setModel("SM-A165M");
+        String r = FpsApplier.deviceReport(app);
+        assertFalse(r, r.contains("Alex"));
+        assertTrue(r, r.contains("samsung SM-A165M") && r.contains("still needs Shizuku"));
     }
 
     @Test public void failedRestoreIsKeptForLater() {

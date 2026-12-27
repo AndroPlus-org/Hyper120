@@ -192,6 +192,7 @@ public final class FpsApplier {
             if (d != null) {
                 for (Display.Mode m : d.getSupportedModes()) {
                     int r = Math.round(m.getRefreshRate());
+                    if (r == 58 || r == 59) r = 60;   // a 59.4 Hz screen is a 60 Hz one
                     if (r >= 60) {
                         rates.add(r);
                     }
@@ -242,6 +243,9 @@ public final class FpsApplier {
         return effectiveRate(ctx, getTargetFps(ctx));
     }
 
+    /** For loops over many games: the phone's setting is read once, not once per game. */
+    private static int effectiveRate(boolean systemLow, int target) { return target > 60 && systemLow ? 60 : target; }
+
     private static int effectiveRate(Context ctx, int target) {
         return isRateLocked(ctx, target) ? 60 : target;
     }
@@ -267,6 +271,15 @@ public final class FpsApplier {
         String brand = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim();
         String model = Build.MODEL == null ? "" : Build.MODEL.trim();
         return model.toLowerCase().startsWith(brand.toLowerCase()) ? model : (brand + " " + model).trim();
+    }
+
+    /** For reports, which are public: never the name the user gave the phone. */
+    static String modelName() {
+        String market = prop("ro.product.marketname");
+        if (!market.isEmpty()) return market;
+        String brand = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim();
+        String model = Build.MODEL == null ? "" : Build.MODEL.trim();
+        return model.toLowerCase(java.util.Locale.ROOT).startsWith(brand.toLowerCase(java.util.Locale.ROOT)) ? model : (brand + " " + model).trim();
     }
 
     public static String getDeviceSummary(Context ctx) {
@@ -333,6 +346,7 @@ public final class FpsApplier {
         // Merge into the freshest saved list, so a toggle made while the scan ran is not overwritten.
         synchronized (SYNC_LOCK) {
             Set<String> fresh = loadPackages(ctx);
+            found.removeAll(loadIgnoredPackages(ctx));   // unticked while the scan ran
             if (fresh.addAll(found)) savePackages(ctx, fresh);
             return fresh;
         }
@@ -456,6 +470,7 @@ public final class FpsApplier {
         String refusal = null;
         SharedPreferences.Editor remember = null;
         PackageManager pm = ctx.getPackageManager();
+        boolean systemLow = isSystemRefreshTooLow(ctx);
         for (String pkg : pkgs) {
             String trimmed = pkg.trim();
             if (trimmed.isEmpty()) continue;
@@ -469,7 +484,7 @@ public final class FpsApplier {
             int own = getGameFps(ctx, trimmed);
             Intent intent = new Intent(ACTION_OVERRIDE);
             intent.putExtra("override_pkg_name", trimmed);
-            int rate = trimmed.equals(ctx.getPackageName()) ? fps : Plus.cap(ctx, effectiveRate(ctx, own > 0 ? own : fps));
+            int rate = trimmed.equals(ctx.getPackageName()) ? fps : Plus.cap(ctx, effectiveRate(systemLow, own > 0 ? own : fps));
             intent.putExtra("override_freshrate", rate);
             intent.setPackage(POWERKEEPER_PKG);
             try {
@@ -643,6 +658,8 @@ public final class FpsApplier {
             + "\n- Last service heartbeat: " + reportAge(now, lastServiceBeat(ctx))
             + "\n- Last background request sent: " + reportAge(now,
                 ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_SERVICE_SENT, 0L)) + "\n"
+            + (Backend.other(ctx) instanceof SettingsBackend && ((SettingsBackend) Backend.other(ctx)).gameLimit(ctx) != null
+                ? "- Android game limit: " + ((SettingsBackend) Backend.other(ctx)).gameLimit(ctx) + "\n" : "")
             + (sendRefusal(ctx) == null ? "" : "- Override refused: " + sendRefusal(ctx) + "\n")
             + (isServiceBlocked(ctx) ? "- Background service start: refused\n" : "");
     }
@@ -737,14 +754,19 @@ public final class FpsApplier {
     }
 
     /** Multi-line device block used in GitHub reports. */
+    private static String needNote(int need) {
+        String[] what = {"", "background override", "usage access", "Shizuku", "display over other apps"};
+        return need == Backend.NEED_NONE ? "" : ", still needs " + what[need];
+    }
+
     public static String deviceReport(Context ctx) {
-        return "Device: " + getDeviceName(ctx) + " (" + Build.MODEL + ", " + Build.DEVICE + ")\n"
+        return "Device: " + modelName() + " (" + Build.MODEL + ", " + Build.DEVICE + ")\n"
             + "ROM: " + romVersion() + " | Region: " + romRegion() + "\n"
             + "Android: " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")\n"
             + "Panel max: " + getMaxSupportedFps(ctx) + "Hz | Target: " + getTargetFps(ctx) + "Hz"
             + " | Phone refresh setting: " + (getSystemRefreshSetting(ctx) > 0 ? getSystemRefreshSetting(ctx) + "Hz" : "unknown") + "\n"
             + "PowerKeeper: " + (isPowerKeeperInstalled(ctx) ? "found" : "missing")
-            + (Backend.other(ctx) == null ? "" : " | Method: " + Backend.other(ctx).id + " (experimental)")
+            + (Backend.other(ctx) == null ? "" : " | Method: " + Backend.other(ctx).id + " (experimental)" + needNote(Backend.other(ctx).need(ctx)))
             + " | Hyper120 v" + appVersion(ctx);
     }
 

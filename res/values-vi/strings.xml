@@ -527,4 +527,8 @@
     <string name="beta_title">Sắp có trên Google Play</string>
     <string name="beta_body">Cập nhật một chạm, chủ đề ảnh và lịch sử phiên chơi. Người thử nghiệm được dùng trước.</string>
     <string name="beta_join">Đăng ký thử nghiệm</string>
+    <string name="freefire_title">Free Fire vẫn ở 60?</string>
+    <string name="freefire_sub">Bạn có thể làm gì và máy nào chạy cao hơn</string>
+    <string name="brand_tip_title">Game có thể vẫn ở 60</string>
+    <string name="brand_tip_body">Android 15 trở lên giữ nhiều game ở 60 FPS. Hyper120 chỉ gỡ được giới hạn này khi có Shizuku.</string>
 </resources>

@@ -15,7 +15,7 @@ final class SettingsBackend extends FollowBackend {
     static Runner shell = Shell::execSync;
     private static final Pattern VALUE = Pattern.compile("null|-?[0-9.]+(E[0-9]+)?|Infinity");
     private static final Pattern PKG = Pattern.compile("[A-Za-z0-9_.]+");
-    private static final String K_SAVED = "saved_", K_GAME = "game_mode_pkg";
+    private static final String K_SAVED = "saved_", K_GAME = "game_mode_pkg", K_LIMIT = "game_limit";
     private final boolean samsung;
     private final String[][] keys;
 
@@ -29,6 +29,7 @@ final class SettingsBackend extends FollowBackend {
     @Override int need(Context c) { return Shell.ready(c) ? super.need(c) : NEED_SHIZUKU; }
 
     @Override String pin(Context c, String pkg, int hz) {
+        raiseGameLimit(c, pkg, hz);   // first and on its own: it helps even where the settings are refused
         String err = save(c);
         if (err != null) return err;
         StringBuilder cmd = new StringBuilder();
@@ -39,29 +40,36 @@ final class SettingsBackend extends FollowBackend {
         cmd.append("settings put system min_refresh_rate 0.0 && settings put system peak_refresh_rate ").append(hz)
             .append(".0 && settings put system min_refresh_rate ").append(hz).append(".0");
         Shell.Result r = shell.run(c, cmd.toString());
-        if (!r.ok()) return "settings: " + r.out.trim();
-        // Android 15 and later hold games at 60 FPS unless a game mode says otherwise
-        if (!samsung && Build.VERSION.SDK_INT >= 35 && !pkg.equals(c.getPackageName()) && PKG.matcher(pkg).matches()
-            && FpsApplier.isGame(c, pkg)) {
-            endGameMode(c, pkg);
-            sp(c).edit().putString(K_GAME, pkg).commit();
-            shell.run(c, "cmd game set --fps " + hz + " " + pkg);   // a bonus: not every ROM has it
-        }
-        return null;
+        return r.ok() ? null : "settings: " + r.out.trim();
     }
+
+    /** Android 15 and later hold games at 60 FPS unless a game mode says otherwise. */
+    private void raiseGameLimit(Context c, String pkg, int hz) {
+        endGameMode(c, pkg);
+        if (samsung || Build.VERSION.SDK_INT < 35 || pkg.equals(c.getPackageName()) || !PKG.matcher(pkg).matches()
+            || !FpsApplier.isGame(c, pkg)) return;
+        sp(c).edit().putString(K_GAME, pkg).commit();
+        Shell.Result r = shell.run(c, "cmd game set --fps " + hz + " " + pkg);
+        String why = r.out.trim();
+        sp(c).edit().putString(K_LIMIT, pkg + (r.ok() ? " raised to " + hz
+            : " refused (" + r.code + "): " + (why.length() > 90 ? why.substring(0, 90) : why))).apply();
+    }
+
+    /** For reports: what the phone answered about Android's own 60 FPS limit on games, or null. */
+    String gameLimit(Context c) { return sp(c).getString(K_LIMIT, null); }
 
     /** Stores the phone's own values once. Nothing is written when they can't be read. */
     private String save(Context c) {
-        if (dirty(c)) return null;
-        StringBuilder cmd = new StringBuilder();
-        for (String[] k : keys) cmd.append(cmd.length() > 0 ? " && " : "").append("settings get ").append(k[0]).append(' ').append(k[1]);
-        Shell.Result r = shell.run(c, cmd.toString());
-        String[] v = r.out.trim().split("\\s+");
-        if (!r.ok() || v.length != keys.length) return "could not read the current settings";
+        if (saved(c)) return null;
         SharedPreferences.Editor e = sp(c).edit();
-        for (int i = 0; i < v.length; i++) {
-            if (!VALUE.matcher(v[i]).matches()) return "unexpected setting: " + v[i];
-            e.putString(K_SAVED + keys[i][1], v[i]);
+        for (String[] k : keys) {   // one at a time, so a line the ROM adds can't shift the values
+            Shell.Result r = shell.run(c, "settings get " + k[0] + ' ' + k[1]);
+            String[] lines = r.out.trim().split("\\s*\\n\\s*");
+            String v = lines[lines.length - 1];
+            if (!r.ok() || !VALUE.matcher(v).matches()) {
+                return "could not read " + k[1] + " (" + r.code + "): " + (v.length() > 60 ? v.substring(0, 60) : v);
+            }
+            e.putString(K_SAVED + k[1], v);
         }
         return e.commit() ? null : "could not store the current settings";
     }
@@ -69,6 +77,7 @@ final class SettingsBackend extends FollowBackend {
     @Override boolean unpin(Context c) {
         if (!dirty(c)) return true;
         endGameMode(c, "");
+        if (!saved(c)) return !dirty(c);   // the settings were never touched
         StringBuilder cmd = new StringBuilder("settings put system min_refresh_rate 0.0");
         for (String[] k : keys) {
             String v = sp(c).getString(K_SAVED + k[1], "null");
@@ -84,9 +93,11 @@ final class SettingsBackend extends FollowBackend {
     private void endGameMode(Context c, String except) {
         String was = sp(c).getString(K_GAME, "");
         if (was.isEmpty() || was.equals(except)) return;
-        shell.run(c, "cmd game set --fps 0 " + was + "; cmd game mode standard " + was);
-        sp(c).edit().remove(K_GAME).commit();
+        Shell.Result r = shell.run(c, "cmd game set --fps 0 " + was + "; cmd game mode standard " + was);
+        if (r.code >= 0) sp(c).edit().remove(K_GAME).commit();   // below 0 the shell never ran it, so try again later
     }
 
-    @Override boolean dirty(Context c) { return sp(c).contains(K_SAVED + "peak_refresh_rate"); }
+    private boolean saved(Context c) { return sp(c).contains(K_SAVED + "peak_refresh_rate"); }
+
+    @Override boolean dirty(Context c) { return saved(c) || sp(c).contains(K_GAME); }
 }

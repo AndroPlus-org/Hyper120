@@ -33,6 +33,7 @@ Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it *
 
 ## New in 5.3
 
+- **5.3.1:** Japanese, a Free Fire button on Home for its players, a retry when another brand's phone turns a request down, Android's own 60 FPS limit on games lifted even when the screen settings can't be read, and reports that never include the name you gave your phone
 - **First steps beyond Xiaomi:** experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO. None of these has been confirmed on a real phone yet, so [please report what happens on yours](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
 - **New debloater page:** search, filters, and several apps at once
 - **Safer debloater:** apps your phone is using are locked, and only built-in apps that can be restored are removed. [How it stays safe](#debloater)
@@ -227,7 +228,7 @@ No root on any of them. Hyper120 picks the method for your phone by itself, and 
 | **OnePlus, Oppo, Realme** | The phone's own display service, per game | Nothing extra |
 | **vivo, iQOO** | The phone's own refresh-rate service, while the game is open | Usage access or [Shizuku](https://shizuku.rikka.app/), and the background override |
 | **Samsung** | One UI's refresh-rate settings, while the game is open | Shizuku and the background override |
-| **Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix** | Android's refresh-rate settings with Shizuku, or an invisible one-pixel window without it | Shizuku, or "display over other apps" and usage access. Also the background override |
+| **Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix** | Android's refresh-rate settings and game mode with Shizuku, or an invisible one-pixel window without it. Android 15 and later hold many games at 60 FPS, and only Shizuku can lift that | Shizuku, or "display over other apps" and usage access. Also the background override |
 
 - **Your settings come back.** Where Hyper120 changes a phone setting, it saves your value first and puts it back when you leave the game.
 - **A refusal is shown.** If your phone says no, the check says so and never counts it as a pass.
@@ -259,7 +260,7 @@ Tried it? [Tell me your phone model, the game and what Check said](https://githu
 | **Player reports** | See what others measured on the same game, by phone model |
 | **Tasker and MacroDroid** | Turn on **About → Automation**, then broadcast `com.custom.game120hz.SET` with `rate`, `game`, `background` or `overlay` |
 
-Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, Tiếng Việt, Filipino. 日本語 comes with the next version.
+Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, 日本語, Tiếng Việt, Filipino.
 
 ### Debloater
 

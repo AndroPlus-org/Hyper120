@@ -96,7 +96,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private LinearLayout listCard;
     private TextView emptyText;
     private Switch autoSwitch;
-    private LinearLayout healthSlot, bannerSlot;
+    static final String FREE_FIRE_URL = "https://hyper120.aten-systems.site/games/free-fire/";
+    private LinearLayout healthSlot, bannerSlot, freeFireSlot;
     private TextView heroCaption;
     private int checkResultTarget;
     private int checkDisplayHz;
@@ -369,6 +370,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         bannerSlot = new LinearLayout(this);
         bannerSlot.setOrientation(LinearLayout.VERTICAL);
         if (!Plus.STORE) content.addView(bannerSlot);   // tips are all that pays for this build: ask right under the main card
+        freeFireSlot = new LinearLayout(this);
+        freeFireSlot.setOrientation(LinearLayout.VERTICAL);
+        content.addView(freeFireSlot);
         content.addView(buildSettings());
         if (Plus.STORE) content.addView(bannerSlot);
         refreshBanner();
@@ -529,6 +533,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     // ---------------------------------------------------------------- health
 
     private void updateHealth() {
+        updateFreeFire();
         if (healthSlot == null) return;
         healthSlot.removeAllViews();
         if (Backend.other(this) != null) {   // always there, above any setup step: nobody should take this support for finished
@@ -607,11 +612,53 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         }
     }
 
+    /** Free Fire picks which phones go above 60, so its players get a button to the page that explains it. */
+    private void updateFreeFire() {
+        if (freeFireSlot == null) return;
+        boolean here = false;
+        for (String pkg : new String[]{"com.dts.freefireth", "com.dts.freefiremax", "com.garena.game.ffi", "com.garena.ffvn"}) {
+            try {
+                getPackageManager().getPackageInfo(pkg, 0);
+                here = true;
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
+        }
+        if (here == freeFireSlot.getChildCount() > 0) return;
+        freeFireSlot.removeAllViews();
+        if (!here) return;
+        LinearLayout card = UiHelper.card(this);
+        card.setPadding(dp(14), dp(3), dp(14), dp(3));
+        LinearLayout row = UiHelper.row(this, R.drawable.ui_gamepad, UiHelper.COL_WARN, getString(R.string.freefire_title), getString(R.string.freefire_sub),
+            UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_DIM, 18), v -> UiHelper.openUrl(this, FREE_FIRE_URL));
+        Motion.pressable(row, 0.98f);
+        card.addView(row);
+        freeFireSlot.addView(card);
+    }
+
+    /** Android 15 and later hold games at 60, and only Shizuku can lift that. */
+    private boolean shizukuTip() {
+        android.content.SharedPreferences tips = getSharedPreferences("hyper120_tips", MODE_PRIVATE);
+        if (android.os.Build.VERSION.SDK_INT < 35 || tips.getBoolean("shizuku_games", false)) return false;
+        LinearLayout card = (LinearLayout) healthCard(R.string.brand_tip_title, R.string.brand_tip_body, null);
+        LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
+        actions.removeAllViews();
+        actions.addView(actionChip("Shizuku", UiHelper.COL_WARN, v -> {
+            if (Shell.state(this) == Shell.NO_PERMISSION) Shell.requestPermission();
+            else ToolsTab.showShizukuSetup(this);
+        }));
+        actions.addView(actionChip(getString(R.string.health_got_it), UiHelper.COL_MUTED, v -> {
+            tips.edit().putBoolean("shizuku_games", true).apply();
+            updateHealth();
+        }));
+        healthSlot.addView(card);
+        return true;
+    }
+
     /** What a phone without PowerKeeper still needs, or why it said no. False when all is well. */
     private boolean brandCard(Backend b) {
         int need = b.need(this);
         String refusal = FpsApplier.sendRefusal(this);
-        if (need == Backend.NEED_NONE && refusal == null) return false;
+        if (need == Backend.NEED_NONE && refusal == null) return b == Backend.OVERLAY && shizukuTip();
         int body = need == Backend.NEED_OVERLAY ? R.string.brand_need_overlay : need == Backend.NEED_SHIZUKU ? R.string.brand_need_shizuku : need == Backend.NEED_FRONT_APP ? R.string.brand_need_front
             : need == Backend.NEED_BACKGROUND ? R.string.brand_need_background : R.string.brand_refused_body;
         LinearLayout card = (LinearLayout) healthCard(need == Backend.NEED_NONE ? R.string.health_refused_title : R.string.brand_need_title, body, null);
@@ -1905,15 +1952,24 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         dialog.show();
     }
 
-    private String gameRequestStatus(AppEntry e) {
+    private String gameRequestStatus(AppEntry e) { return gameRequestStatus(this, e); }
+
+    /** Reports are read by people and by the reply bot, so they stay in English whatever the app's language is. */
+    static android.content.Context english(android.content.Context c) {
+        android.content.res.Configuration conf = new android.content.res.Configuration(c.getResources().getConfiguration());
+        conf.setLocale(Locale.US);
+        return c.createConfigurationContext(conf);
+    }
+
+    private String gameRequestStatus(android.content.Context words, AppEntry e) {
         boolean selected = selectedPackages.contains(e.packageName);
         FpsApplier.SentRequest sent = FpsApplier.lastRequest(this, e.packageName);
         String status = selected
-            ? getString(R.string.game_check_selected, FpsApplier.getEffectiveGameFps(this, e.packageName))
-            : getString(R.string.game_check_unselected);
-        if (sent == null) return status + "\n" + getString(R.string.game_check_no_request);
+            ? words.getString(R.string.game_check_selected, FpsApplier.getEffectiveGameFps(this, e.packageName))
+            : words.getString(R.string.game_check_unselected);
+        if (sent == null) return status + "\n" + words.getString(R.string.game_check_no_request);
         long elapsed = (android.os.SystemClock.elapsedRealtime() - sent.sentAt) / 1000;
-        return status + "\n" + getString(R.string.game_check_last_request, sent.rate, elapsed);
+        return status + "\n" + words.getString(R.string.game_check_last_request, sent.rate, elapsed);
     }
 
     /** "Stuck at 60" only makes sense when the game is ticked, can go higher, and a request above 60 was sent. */
@@ -1977,11 +2033,11 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         } catch (Exception ignored) {
         }
         GameCaps.Info caps = GameCaps.get(e.packageName);
-        String title = (e.isGame ? "[Game] " : "[App] ") + e.label + " - " + result + " - " + FpsApplier.getDeviceName(this)
+        String title = (e.isGame ? "[Game] " : "[App] ") + e.label + " - " + result + " - " + FpsApplier.modelName()
             + " (" + FpsApplier.romRegion() + ")";
         String body = "### Game\n" + e.label + " (`" + e.packageName + "` v" + gameVer + ")\n"
             + "Listed as: " + (caps == null ? "not in list" : caps.cap + " max") + "\n"
-            + gameRequestStatus(e) + "\n\n"
+            + gameRequestStatus(english(this), e) + "\n\n"
             + "### Result\n" + result + "\n\n"
             + "### Device\n```\n" + FpsApplier.deviceReport(this) + "\n```\n\n"
             + "### Notes\n- FPS options shown in the game:\n- Selected FPS option, graphics preset and game mode:"
@@ -1990,7 +2046,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 ? String.format(Locale.US, "requested %d Hz | display %d Hz | Hyper120 test %.1f FPS",
                     checkResultTarget, checkDisplayHz, checkMeasuredFps) : "not run for current target") + "\n"
             + FpsApplier.backgroundReport(this)
-            + (result.equals("Not sure") ? "" : Community.reportBlock(this, e.packageName, result.startsWith("Works")));
+            + (result.equals("Not sure") || Backend.other(this) != null && FpsApplier.sendRefusal(this) != null ? "" : Community.reportBlock(this, e.packageName, result.startsWith("Works")));
         try {
             UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new?title="
                 + java.net.URLEncoder.encode(title, "UTF-8") + "&body=" + java.net.URLEncoder.encode(body, "UTF-8"));

@@ -45,6 +45,10 @@ assert.match(await said("com.roblox.client"), /Does not work - Roblox[^]*limits 
 assert.match(await said("com.mobile.legends"), /five things[^]*help\/stuck-at-60\//);
 assert.match(await said("com.dts.freefireth", "Unselected \u2022 No new requests will be sent"), /isn't ticked/);
 assert.match(await said("com.dts.freefireth", "Selected \u2022 Configured request: 60 Hz"), /asking for 60 Hz/);
+assert.match(await said("com.dts.freefireth", "Selected \u2022 Configured request: \u0666\u0660 Hz"), /asking for 60 Hz/, "Arabic digits");
+assert.match(await said("com.dts.freefireth", "Seleccionada \u2022 Solicitud configurada: 60 Hz"), /asking for 60 Hz/, "Spanish");
+assert.doesNotMatch(await said("com.dts.freefireth", "Đã chọn \u2022 Yêu cầu đã đặt: 120 Hz"), /asking for|isn't ticked/, "Vietnamese, all fine");
+assert.match(await said("com.dts.freefireth", "Chưa chọn \u2022 Sẽ không gửi yêu cầu mới"), /isn't ticked/);
 const odd = (await said("constructor", "", "[Game] @octocat [x](http://evil.example) - Stuck at 60 - P")).split("\n")[0];
 assert.doesNotMatch(odd, /[@[\]()/]|evil\.example/, "a typed name can't add mentions or links");
 assert.equal((await run("[Compatibility] Redmi 14C - Working")).state, "closed");
@@ -53,5 +57,9 @@ assert.equal((await run("[Compatibility] <Device Model> - Working / Not Working"
 assert.equal((await run("[Compatibility] ", { others: [{ number: 1, title: "[Compatibility] " }] })).state, "open", "untouched form title is not a repeat");
 assert.equal((await run("[Compatibility] Xiaomi X (a) - Apply check: 60 FPS at 120Hz")).state, "open");
 assert.equal((await run("[App] Brave - Works above 60")).reason, "not_planned");
+r = await run(works, { text: "- Override refused: could not read the current settings\n" });
+assert.deepEqual([r.replies, r.state, r.labels], [1, "open", ["game", "brand-refused"]], "a refused request is not a confirmation");
+assert.equal((await run("[Compatibility] Pixel 9 - 120Hz (PowerKeeper missing)")).reason, "not_planned");
+assert.equal((await run("[Compatibility] Pixel 9 - 120Hz (PowerKeeper missing)", { text: "PowerKeeper: missing | Method: android (experimental)" })).state, "open", "a brand with a method is not turned away");
 assert.equal((await run("hello")).state, "open");
 console.log("triage OK");

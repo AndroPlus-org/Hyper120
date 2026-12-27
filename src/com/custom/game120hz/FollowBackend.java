@@ -66,7 +66,11 @@ abstract class FollowBackend extends Backend {
         pinned = hz;
         pinnedFor = pkg;
         lastRelease = -RETRY_MS;
-        io.execute(() -> FpsApplier.setSendRefusal(app, pin(app, pkg, hz)));
+        io.execute(() -> {
+            String err = pin(app, pkg, hz);
+            FpsApplier.setSendRefusal(app, err);
+            if (err != null) pinned = 0;   // not on the phone, so the next tick asks again
+        });
     }
 
     private void giveBack(Context c) {

@@ -304,6 +304,10 @@
     <string name="about_ping_body">At most every 12 h after setup, the app calls hyper120.aten-systems.site/api/ping with a random install ID and the app version. No name, account, location or app list. It only counts active users.</string>
     <string name="plus_honest">Core 120Hz override stays free forever. Hyper120 lifts HyperOS\'s 60Hz cap and cannot bypass a game\'s own internal FPS limit.</string>
     <string name="log_empty">Nothing yet. Actions like Apply and selections show up here.</string>
+    <string name="cl_531_title">5.3.1 · Japanese, and fixes for other brands</string>
+    <string name="cl_531_1">Japanese translation</string>
+    <string name="cl_531_2">Other brands: a request that fails is sent again, and reports say why</string>
+    <string name="cl_531_3">Reports use the phone\'s model, never the name you gave it</string>
     <string name="cl_53_title">5.3 · First steps beyond Xiaomi</string>
     <string name="cl_53_1">Experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO phones</string>
     <string name="cl_53_2">New debloater page: search, filters, and several apps at once</string>
@@ -585,4 +589,9 @@
     <string name="beta_title">Coming to Google Play</string>
     <string name="beta_body">One-tap updates, photo themes and session history. Testers get it first.</string>
     <string name="beta_join">Sign up to test</string>
+    <string name="freefire_title">Free Fire still at 60?</string>
+    <string name="freefire_sub">What you can do, and which phones go higher</string>
+    <string name="cl_531_4">A Free Fire button on Home, with what you can do about 60 FPS</string>
+    <string name="brand_tip_title">Games may stay at 60</string>
+    <string name="brand_tip_body">Android 15 and later hold many games at 60 FPS. Hyper120 can only lift that with Shizuku.</string>
 </resources>

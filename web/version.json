@@ -1,21 +1,26 @@
 {
-  "version": "5.3",
+  "version": "5.3.1",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "Safer debloater: apps in use are locked, and only built-in apps that can be restored are removed",
-      "New debloater page with search, filters and several apps at once",
-      "Experimental support for more brands, such as Samsung, OnePlus, Oppo, Realme and Pixel"
+      "A Free Fire button on Home, with what you can do about 60 FPS",
+      "Other brands: a request that fails is sent again, and reports say why",
+      "Your debloater is safer since 5.3: apps in use are locked, and only apps that can be restored are removed"
     ],
     "es": [
-      "Debloater más seguro: las apps en uso se bloquean y solo se quitan apps del sistema que se pueden restaurar",
-      "Nueva página del debloater con búsqueda, filtros y varias apps a la vez",
-      "Compatibilidad experimental con más marcas, como Samsung, OnePlus, Oppo, Realme y Pixel"
+      "Un botón de Free Fire en Inicio, con lo que puedes hacer si sigue a 60 FPS",
+      "Otras marcas: si una solicitud falla, se envía de nuevo, y los informes dicen por qué",
+      "El debloater es más seguro desde la 5.3: bloquea las apps en uso y solo quita las que se pueden restaurar"
     ],
     "in": [
-      "Debloater lebih aman: aplikasi yang sedang dipakai dikunci, dan hanya aplikasi bawaan yang bisa dipulihkan yang dihapus",
-      "Halaman debloater baru dengan pencarian, filter, dan beberapa aplikasi sekaligus",
-      "Dukungan eksperimental untuk merek lain, seperti Samsung, OnePlus, Oppo, Realme, dan Pixel"
+      "Tombol Free Fire di Beranda, berisi hal yang bisa dilakukan soal 60 FPS",
+      "Merek lain: permintaan yang gagal dikirim ulang, dan laporan menyebutkan alasannya",
+      "Debloater lebih aman sejak 5.3: aplikasi yang sedang dipakai dikunci, dan hanya aplikasi yang bisa dipulihkan yang dihapus"
+    ],
+    "ja": [
+      "日本語に対応",
+      "ホームにFree Fireボタンを追加（60 FPSのときの対処法）",
+      "他ブランド：失敗した要求を再送し、レポートに理由を表示"
     ]
   }
 }

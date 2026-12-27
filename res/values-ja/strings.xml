@@ -299,6 +299,10 @@
     <string name="about_ping_body">初期設定の完了後、最大12時間ごとに、ランダムなインストールIDとアプリのバージョンをhyper120.aten-systems.site/api/pingへ送信します。名前、アカウント、位置情報、アプリ一覧は送信しません。アクティブユーザー数の集計にのみ使います。</string>
     <string name="plus_honest">120Hz化の基本機能はずっと無料です。Hyper120が解除するのはHyperOSの60Hz制限で、ゲーム内部のFPS上限は回避できません。</string>
     <string name="log_empty">まだ記録はありません。適用や選択などの操作がここに表示されます。</string>
+    <string name="cl_531_title">5.3.1 · 日本語と他ブランド向けの修正</string>
+    <string name="cl_531_1">日本語に対応</string>
+    <string name="cl_531_2">他ブランド：失敗した要求を再送し、レポートに理由を表示</string>
+    <string name="cl_531_3">レポートには機種名だけを使い、本体に付けた名前は含めません</string>
     <string name="cl_53_title">5.3 · Xiaomi以外への第一歩</string>
     <string name="cl_53_1">Samsung、OnePlus、Oppo、Realme、Pixel、Nothing、Motorola、Honor、Huawei、Tecno、Infinix、vivo、iQOOに試験対応</string>
     <string name="cl_53_2">デブロートの新しいページ：検索、絞り込み、複数アプリの一括操作</string>
@@ -580,4 +584,9 @@
     <string name="beta_title">Google Playで公開予定</string>
     <string name="beta_body">ワンタップでのアップデート、写真テーマ、プレイ履歴。テスターには先行して提供します。</string>
     <string name="beta_join">テスターに登録</string>
+    <string name="freefire_title">Free Fireが60のままですか？</string>
+    <string name="freefire_sub">できることと、60を超える機種</string>
+    <string name="cl_531_4">ホームにFree Fireボタンを追加（60 FPSのときの対処法）</string>
+    <string name="brand_tip_title">ゲームが60のままの場合があります</string>
+    <string name="brand_tip_body">Android 15以降は多くのゲームを60 FPSに制限します。Hyper120でこの制限を外すにはShizukuが必要です。</string>
 </resources>
