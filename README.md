@@ -238,7 +238,7 @@ Your game or phone is missing? [Tell me how it runs](https://github.com/Rohan-Re
 | **Player reports** | See what others measured on the same game, by phone model |
 | **Tasker and MacroDroid** | Turn on **About → Automation**, then broadcast `com.custom.game120hz.SET` with `rate`, `game`, `background` or `overlay` |
 
-Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, Tiếng Việt, Filipino.
+Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, 日本語, Tiếng Việt, Filipino.
 
 ## FAQ
 
