@@ -32,7 +32,8 @@ public class BackendTest {
     private final SettingsBackend.Runner shell = SettingsBackend.shell;
     private final Map<String, String> phone = new HashMap<>();
     private final List<String> cmds = new ArrayList<>();
-    private boolean shellFails;
+    private boolean shellFails, shellGone;
+    private String gameModes = "";
     private String noise = "";
     private Application app;
 
@@ -61,8 +62,10 @@ public class BackendTest {
     /** A tiny "settings" command. */
     private Shell.Result run(String all) {
         cmds.add(all);
+        if (shellGone) return new Shell.Result(-3, "gone");
         if (shellFails) return new Shell.Result(1, "denied");
         if (all.startsWith("settings get")) return new Shell.Result(0, noise + phone.getOrDefault(all.split(" ")[3], "null") + "\n");
+        if (all.startsWith("cmd game list-modes")) return new Shell.Result(0, gameModes);
         StringBuilder out = new StringBuilder();
         for (String cmd : all.split(" && ")) {
             String[] w = cmd.split(" ");
@@ -135,7 +138,8 @@ public class BackendTest {
             return cmd.startsWith("cmd game") ? new Shell.Result(0, "") : new Shell.Result(1, "denied");
         };
         assertEquals("could not read peak_refresh_rate (1): denied", b.pin(app, free, 120));
-        assertEquals("cmd game set --fps 120 " + free, cmds.get(0));
+        assertTrue("the user's own mode is asked for first", cmds.get(0).startsWith("cmd game list-modes " + free));
+        assertEquals("cmd game set --fps 120 " + free, cmds.get(1));
         assertEquals(free + " raised to 120", b.gameLimit(app));
         assertTrue("the limit still has to be put back", b.dirty(app));
         cmds.clear();
@@ -209,6 +213,93 @@ public class BackendTest {
         assertEquals("1", phone.get("refresh_rate_mode"));
         assertTrue(b.unpin(app));
         assertEquals("0", phone.get("refresh_rate_mode"));
+    }
+
+    private static String last(List<String> l) { return l.get(l.size() - 1); }
+
+    /** What Android 15 and 16 print for "cmd game list-modes" and "list-configs". */
+    private static String modes(String mode, String fps) {
+        return GAME + " current mode: " + mode + ", available game modes: [standard,performance,battery,custom]\n" + GAME
+            + " interventions: \n[Name:" + GAME + " Modes: {2=[Game Mode:2,Scaling:-1.0,Use Angle:false,Fps:30,Loading Boost Duration:-1], "
+            + "4=[Game Mode:4,Scaling:-1.0,Use Angle:false,Fps:" + fps + ",Loading Boost Duration:-1]}]\n";
+    }
+
+    @Test public void theUsersGameModeComesBack() {
+        SettingsBackend b = (SettingsBackend) Backend.ANDROID;
+        gameModes = modes("performance", "45");
+        b.pin(app, GAME, 120);
+        gameModes = modes("custom", "120");   // now it is ours, and must not be stored as the user's
+        b.pin(app, GAME, 120);
+        b.unpin(app);
+        assertTrue(cmds.contains("cmd game set --fps 45 " + GAME + "; cmd game mode performance " + GAME));
+        gameModes = "";
+        cmds.clear();
+        b.pin(app, GAME, 120);
+        b.unpin(app);
+        assertTrue("nothing readable: standard, as before", cmds.contains("cmd game set --fps 0 " + GAME + "; cmd game mode standard " + GAME));
+    }
+
+    @Test public void aGameModeIsNotForgottenWhileTheShellIsGone() {
+        SettingsBackend b = (SettingsBackend) Backend.ANDROID;
+        gameModes = modes("battery", "");
+        b.pin(app, GAME, 120);
+        shellGone = true;
+        assertFalse(b.unpin(app));
+        shellGone = false;
+        cmds.clear();
+        assertTrue(b.unpin(app));
+        assertEquals("cmd game set --fps 0 " + GAME + "; cmd game mode battery " + GAME, cmds.get(0));
+    }
+
+    /** After a reboot only the service runs, so no screen has set the shell up. */
+    @Test public void theShellSetsItselfUp() {
+        org.robolectric.util.ReflectionHelpers.setStaticField(Shell.class, "hooked", false);
+        org.robolectric.util.ReflectionHelpers.setStaticField(Shell.class, "args", null);
+        Shell.execSync(app, "id");
+        assertNotNull(org.robolectric.util.ReflectionHelpers.getStaticField(Shell.class, "args"));
+    }
+
+    @Test public void theBeatDoesNotEndATestButEndTestDoes() {
+        Recorder r = new Recorder();
+        String self = app.getPackageName();
+        r.apply(app, Collections.singletonMap(self, 120), true);
+        r.apply(app, Collections.singletonMap(GAME, 90), false);   // the 15 s beat
+        assertEquals(Collections.singletonList(self + "=120"), r.log);
+        r.endTest(app);
+        assertEquals("back", last(r.log));
+        r.follow(app, GAME);
+        assertEquals("the selection sent during the test counts", GAME + "=90", last(r.log));
+        r.endTest(app);
+        assertEquals("only a test can be ended", GAME + "=90", last(r.log));
+    }
+
+    /** ColorOS takes a rate per app, so its background beat would take back the one Hyper120 tests with. */
+    @Test public void theBeatDoesNotEndATestOnColorOs() {
+        List<String> votes = new ArrayList<>();
+        android.os.Binder phone = new android.os.Binder() {
+            @Override protected boolean onTransact(int code, Parcel d, Parcel r, int flags) {
+                d.enforceInterface("com.oplus.screenmode.IOplusScreenMode");
+                votes.add(d.readString() + "=" + d.readInt());
+                r.writeNoException();
+                r.writeInt(1);
+                return true;
+            }
+        };
+        org.robolectric.shadows.ShadowServiceManager.addBinderService(OplusBackend.SERVICE, android.os.IInterface.class, () -> phone);
+        Map<String, Object> services = org.robolectric.util.ReflectionHelpers.getStaticField(org.robolectric.shadows.ShadowServiceManager.class, "binderServices");
+        org.robolectric.util.ReflectionHelpers.setField(services.get(OplusBackend.SERVICE), "cachedBinder", phone);
+        String self = app.getPackageName();
+        OplusBackend b = new OplusBackend();
+        b.apply(app, Collections.singletonMap(self, 120), true);
+        assertEquals(self + "=3", last(votes));
+        b.apply(app, Collections.singletonMap(GAME, 90), false);
+        assertEquals("the game is asked for", GAME + "=1", last(votes));
+        assertFalse("nothing taken back", votes.subList(votes.indexOf(self + "=3"), votes.size()).contains(self + "=0"));
+        b.endTest(app);
+        assertEquals("the end of the test does", self + "=0", last(votes));
+        int n = votes.size();
+        b.endTest(app);
+        assertEquals(n, votes.size());
     }
 
     private static final class Recorder extends FollowBackend {

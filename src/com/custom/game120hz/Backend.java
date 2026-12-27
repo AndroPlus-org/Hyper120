@@ -113,6 +113,9 @@ abstract class Backend {
     /** Main thread, about every 1.5 s while the screen is on and the background service runs. */
     abstract void tick(Context c);
 
+    /** Main thread. A self test is over: its rate must not stay on the screen. */
+    void endTest(Context c) {}
+
     /** Takes every request back and puts the phone's own settings back. */
     abstract void release(Context c);
 
