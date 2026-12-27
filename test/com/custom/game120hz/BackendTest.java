@@ -74,23 +74,20 @@ public class BackendTest {
     }
 
     @Test public void eachBrandGetsItsMethod() {
-        for (String b : new String[]{"google", "nothing", "motorola", "honor", "huawei", "tecno", "infinix", "vivo"}) {
-            assertSame(b, Backend.ANDROID, Backend.pick(b, b));
+        assertSame(Backend.OPLUS, Backend.pick("oneplus", "oneplus", true, false));
+        assertSame(Backend.OPLUS, Backend.pick("realme", "realme", true, false));
+        assertSame(Backend.VIVO, Backend.pick("vivo", "iqoo", false, true));
+        assertSame("no rms: Android's settings", Backend.ANDROID, Backend.pick("vivo", "vivo", false, false));
+        assertSame(Backend.SAMSUNG, Backend.pick("samsung", "samsung", false, false));
+        for (String b : new String[]{"google", "nothing", "motorola", "honor", "huawei", "tecno", "infinix"}) {
+            assertSame(b, Backend.ANDROID, Backend.pick(b, b, false, false));
         }
-        assertSame(Backend.ANDROID, Backend.pick("vivo", "iqoo"));
-        for (String b : new String[]{"xiaomi", "samsung", "oneplus", "oppo", "realme", "acme"}) assertNull(b, Backend.pick(b, b));
+        assertNull(Backend.pick("xiaomi", "redmi", false, false));
+        assertNull("another maker's service called rms", Backend.pick("acme", "acme", false, true));
     }
 
-    /** Their methods wait for other developers, so nothing may be sent on these phones. */
-    @Test public void brandsWithoutAMethodStayUnsupported() {
-        for (String b : new String[]{"samsung", "OnePlus", "OPPO", "realme"}) {
-            ShadowBuild.setManufacturer(b);
-            ShadowBuild.setBrand(b);
-            assertNull(b, Backend.get(app));
-            FpsApplier.applyTargetFps(app, Collections.singleton(GAME), 120);
-            assertFalse(b, Backend.OVERLAY.shown());
-        }
-        assertTrue(cmds.isEmpty());
+    @Test public void everyShippedBrandWorksInReleaseBuilds() {
+        for (Backend b : new Backend[]{Backend.OPLUS, Backend.SAMSUNG, Backend.VIVO, Backend.ANDROID}) assertTrue(b.id, Backend.allowed(b, false));
     }
 
     @Test public void powerKeeperWinsOnAnyBrand() {
@@ -136,6 +133,15 @@ public class BackendTest {
         assertEquals("120.0", phone.get("peak_refresh_rate"));
     }
 
+    @Test public void samsungLeavesStandardModeAndReturnsToIt() {
+        SettingsBackend b = (SettingsBackend) Backend.SAMSUNG;
+        phone.put("refresh_rate_mode", "0");
+        assertNull(b.pin(app, GAME, 120));
+        assertEquals("1", phone.get("refresh_rate_mode"));
+        assertTrue(b.unpin(app));
+        assertEquals("0", phone.get("refresh_rate_mode"));
+    }
+
     private static final class Recorder extends FollowBackend {
         final List<String> log = new ArrayList<>();
         boolean dirty;
@@ -174,6 +180,19 @@ public class BackendTest {
         r.dirty = true;
         r.release(app);
         assertEquals(Collections.singletonList("back"), r.log);
+    }
+
+    @Test public void vivoVoteHasTheLayoutTheServiceReads() {
+        Parcel p = Parcel.obtain();
+        VivoBackend.writeVote(p, 7, 144);
+        p.setDataPosition(0);
+        assertEquals(7, p.readLong());
+        assertEquals("FixRate", p.readString());
+        assertEquals("Hyper120", p.readString());
+        int[] want = {-1, 0, 144, 0, 0, 0, -1, 0, 0, 0, 14, 0, 0};
+        for (int w : want) assertEquals(w, p.readInt());
+        assertEquals(0, p.dataAvail());
+        p.recycle();
     }
 
     private static android.view.Display.Mode mode(int id, int w, int h, float hz) {
@@ -255,6 +274,11 @@ public class BackendTest {
         assertTrue("no shell command", cmds.isEmpty());
         assertFalse("no overlay", Backend.OVERLAY.shown());
         assertFalse(FpsApplier.deviceReport(app).contains("Method:"));
+    }
+
+    @Test public void oplusRateNumbers() {
+        int[][] ids = {{60, 2}, {90, 1}, {120, 3}, {144, 4}, {165, 7}, {185, 8}, {100, -1}};
+        for (int[] i : ids) assertEquals(i[1], OplusBackend.rateId(i[0]));
     }
 
     @Test public void missingStepsAreReportedNotHidden() {

@@ -32,7 +32,7 @@ Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it *
 
 ## New in 5.3
 
-- **First steps beyond Xiaomi:** experimental support for Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO. None of these has been confirmed on a real phone yet, so [please report what happens on yours](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
+- **First steps beyond Xiaomi:** experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO. None of these has been confirmed on a real phone yet, so [please report what happens on yours](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
 - **New debloater page:** search, filters, and several apps at once
 - **Safer debloater:** apps your phone is using are locked, and only built-in apps that can be restored are removed
 - **Honest check:** a request your phone refused never counts as a pass
@@ -114,8 +114,7 @@ You need a **Xiaomi, Redmi or POCO** phone with HyperOS or MIUI, a screen **abov
 | ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16 and 17, China ROM. Tested by me at 60, 90 and 120 Hz |
 | ✅ **Reported working** | Xiaomi 17 (`pudding`, [#1](https://github.com/Rohan-Reyes/Hyper120/issues/1)), Xiaomi 15T Pro, Xiaomi 12T · POCO X8 Pro (`klee`, [#2](https://github.com/Rohan-Reyes/Hyper120/issues/2)), POCO X7 Pro, POCO F7, POCO F6 Pro, POCO X6 Pro 5G, POCO X4 GT · Redmi Note 17 / 17 Pro 5G, Note 15, Note 14 / 14 Pro 5G, Note 10 Pro, Redmi 15 5G, 15C, 14C, 13C, 13x, 10 |
 | ✅ **Expected to work** | Any Xiaomi, Redmi or POCO phone with HyperOS or MIUI and a 90Hz+ screen, including the Xiaomi 15 / 14 / 13 / 12 series (incl. T and Ultra), Redmi K80 / K70 / K60 / K50 and Note 14 / 13 / 12 Pro & Turbo, POCO F / X / M series, and Xiaomi Pad 6 / 7 |
-| 🧪 **Experimental** | Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo, iQOO. No root. Works through [Shizuku](https://shizuku.rikka.app/) or the "display over other apps" permission. Not confirmed on a real phone yet |
-| ❌ **Not supported yet** | Samsung, OnePlus, Oppo, Realme |
+| 🧪 **Experimental** | Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo, iQOO. No root. Samsung needs [Shizuku](https://shizuku.rikka.app/); on some other brands the app asks for Shizuku or the "display over other apps" permission. Not confirmed on a real phone yet |
 
 <details>
 <summary><b>Community-reported working games & devices</b> (349 reports across 59 games via GitHub Issues)</summary>
@@ -349,6 +348,39 @@ tools/      Build script, icon and README image generators
 docs/       README images
 assets/     In-game screenshots
 ```
+
+## Credits
+
+vivo and iQOO support is adapted from [vivo-HighRefresh-NoRoot](https://github.com/AndroPlus-org/vivo-HighRefresh-NoRoot) by AndroPlus, used under the MIT License.
+
+<details>
+<summary>License text</summary>
+
+```
+MIT License
+
+Copyright (c) 2026 AndroPlus
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+</details>
 
 ## Support
 

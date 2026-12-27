@@ -305,7 +305,7 @@
     <string name="plus_honest">Core 120Hz override stays free forever. Hyper120 lifts HyperOS\'s 60Hz cap and cannot bypass a game\'s own internal FPS limit.</string>
     <string name="log_empty">Nothing yet. Actions like Apply and selections show up here.</string>
     <string name="cl_53_title">5.3 · First steps beyond Xiaomi</string>
-    <string name="cl_53_1">Experimental support for Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO phones</string>
+    <string name="cl_53_1">Experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO phones</string>
     <string name="cl_53_2">New debloater page: search, filters, and several apps at once</string>
     <string name="cl_53_3">The debloater locks apps your phone is using, and only removes built-in apps that can be restored</string>
     <string name="cl_53_4">The check never counts a request your phone refused</string>

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
+import android.os.IBinder;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -35,7 +36,10 @@ abstract class Backend {
         @Override void tick(Context c) {}
         @Override void release(Context c) {}
     };
-    static final Backend ANDROID = new SettingsBackend("android", "Android");
+    static final Backend OPLUS = new OplusBackend();
+    static final Backend VIVO = new VivoBackend();
+    static final Backend SAMSUNG = new SettingsBackend("samsung", "One UI", true);
+    static final Backend ANDROID = new SettingsBackend("android", "Android", false);
 
     static final OverlayBackend OVERLAY = new OverlayBackend();
 
@@ -56,13 +60,17 @@ abstract class Backend {
         if (debug && OVERLAY.id.equals(sp(c).getString("force", ""))) return OVERLAY;   // lets any phone try it
         if (FpsApplier.isPowerKeeperInstalled(c)) return POWERKEEPER;
         String maker = lower(Build.MANUFACTURER), brand = lower(Build.BRAND);
-        Backend b = pick(maker, brand);
+        Backend b = pick(maker, brand, service(OplusBackend.SERVICE) != null, service(VivoBackend.SERVICE) != null);
         if (b == ANDROID && !Shell.ready(c)) return OVERLAY;
         if (OVERLAY.shown()) OVERLAY.release(c);   // Shizuku was started meanwhile
         return b != null && allowed(b, debug) ? b : null;
     }
 
-    static Backend pick(String maker, String brand) {
+    static Backend pick(String maker, String brand, boolean oplusService, boolean vivoService) {
+        if (oplusService) return OPLUS;
+        boolean vivo = maker.equals("vivo") || brand.equals("vivo") || brand.equals("iqoo");
+        if (vivo && vivoService) return VIVO;
+        if (maker.equals("samsung")) return SAMSUNG;
         return SETTINGS_BRANDS.contains(maker) || SETTINGS_BRANDS.contains(brand) ? ANDROID : null;
     }
 
@@ -109,6 +117,14 @@ abstract class Backend {
     abstract void release(Context c);
 
     static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+
+    static IBinder service(String name) {
+        try {
+            return (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, name);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 
     private static String lower(String s) { return s == null ? "" : s.trim().toLowerCase(Locale.ROOT); }
 }

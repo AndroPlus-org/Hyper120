@@ -46,7 +46,7 @@ public class ExperimentalWarningTest {
     }
 
     @Test public void shownOnOtherBrands() throws Exception {
-        for (String m : new String[]{"vivo", "Google", "Nothing", "motorola", "HONOR", "HUAWEI", "TECNO", "INFINIX"})
+        for (String m : new String[]{"samsung", "vivo", "Google", "Nothing", "motorola", "HONOR", "HUAWEI", "TECNO", "INFINIX"})
             assertTrue(m, warned(m, "experimental-" + m.toLowerCase(java.util.Locale.ROOT)));
     }
 
