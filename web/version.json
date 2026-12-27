@@ -1,18 +1,21 @@
 {
-  "version": "5.1",
+  "version": "5.3",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "Fixed: scrolling got stuck when it started on a switch or slider",
-      "165 and 185 Hz screens: every rate now fits on the Check page and in per-game settings"
+      "Safer debloater: apps in use are locked, and only built-in apps that can be restored are removed",
+      "New debloater page with search, filters and several apps at once",
+      "Experimental support for more brands, such as Pixel, Nothing, Motorola and Honor"
     ],
     "es": [
-      "Corregido: el desplazamiento se atascaba al empezar sobre un interruptor o deslizador",
-      "Pantallas de 165 y 185 Hz: ahora caben todas las tasas en la comprobación y en los ajustes por juego"
+      "Debloater más seguro: las apps en uso se bloquean y solo se quitan apps del sistema que se pueden restaurar",
+      "Nueva página del debloater con búsqueda, filtros y varias apps a la vez",
+      "Compatibilidad experimental con más marcas, como Pixel, Nothing, Motorola y Honor"
     ],
     "in": [
-      "Diperbaiki: gulir macet saat dimulai di atas sakelar atau penggeser",
-      "Layar 165 dan 185 Hz: semua pilihan kini muat di halaman pemeriksaan dan pengaturan per game"
+      "Debloater lebih aman: aplikasi yang sedang dipakai dikunci, dan hanya aplikasi bawaan yang bisa dipulihkan yang dihapus",
+      "Halaman debloater baru dengan pencarian, filter, dan beberapa aplikasi sekaligus",
+      "Dukungan eksperimental untuk merek lain, seperti Pixel, Nothing, Motorola, dan Honor"
     ]
   }
 }

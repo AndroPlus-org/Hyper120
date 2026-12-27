@@ -441,11 +441,16 @@ public final class FpsApplier {
         }
     }
 
+    /** This phone has a way to ask for a rate: PowerKeeper, or another brand's {@link Backend}. */
+    static boolean isSupported(Context ctx) { return Backend.get(ctx) != null; }
+
     public static ApplyResult apply120Hz(Context ctx, Set<String> pkgs) {
         return applyTargetFps(ctx, pkgs, getEffectiveTargetFps(ctx));
     }
 
     public static ApplyResult applyTargetFps(Context ctx, Set<String> pkgs, int fps) {
+        Backend other = Backend.other(ctx);
+        if (other != null) return applyOther(ctx, other, pkgs, fps);
         boolean pkFound = isPowerKeeperInstalled(ctx);
         List<String> sent = new ArrayList<>();
         String refusal = null;
@@ -494,10 +499,57 @@ public final class FpsApplier {
         return result;
     }
 
+    /** Brands without PowerKeeper. Their requests run in the background; a refusal shows up in {@link #sendRefusal}. */
+    private static ApplyResult applyOther(Context ctx, Backend b, Set<String> pkgs, int fps) {
+        String self = ctx.getPackageName();
+        boolean selfTest = pkgs.size() == 1 && pkgs.contains(self);
+        Set<String> all = new LinkedHashSet<>(pkgs);
+        Set<String> chosen = loadPackages(ctx);
+        if (!selfTest && chosen.containsAll(pkgs)) all = chosen;   // one game re-sent: the others stay asked for
+        java.util.Map<String, Integer> rates = new java.util.LinkedHashMap<>();
+        List<String> sent = new ArrayList<>();
+        SharedPreferences.Editor remember = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        for (String p : all) {
+            String pkg = p.trim();
+            if (pkg.isEmpty()) continue;
+            try {
+                ctx.getPackageManager().getApplicationInfo(pkg, 0);
+            } catch (PackageManager.NameNotFoundException notInstalled) {
+                continue;
+            }
+            int own = getGameFps(ctx, pkg);
+            int rate = pkg.equals(self) ? fps : Plus.cap(ctx, effectiveRate(ctx, own > 0 ? own : fps));
+            rates.put(pkg, rate);
+            if (!pkgs.contains(p)) continue;
+            sent.add(pkg);
+            if (b.need(ctx) != Backend.NEED_NONE) continue;
+            synchronized (lastRequests) {
+                lastRequests.put(pkg, new SentRequest(rate));
+            }
+            remember.putInt(KEY_LAST_REQ_RATE + pkg, rate).putLong(KEY_LAST_REQ_AT + pkg, System.currentTimeMillis());
+        }
+        remember.apply();
+        if (selfTest) setSendRefusal(ctx, null);   // a new test gets a new answer
+        b.apply(ctx, rates, selfTest);
+        ApplyResult result = new ApplyResult(sent.size(), fps, true, sent);
+        result.refused = b.need(ctx) != Backend.NEED_NONE;
+        return result;
+    }
+
     // ---------------------------------------------------------------- ROM refusals
 
     private static final String KEY_SEND_REFUSED = "rom_send_refused";
     private static final String KEY_SERVICE_BLOCKED = "rom_service_blocked";
+
+    static void setSendRefusal(Context ctx, String why) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (why != null) {
+            Log.w(TAG, "request refused: " + why);
+            sp.edit().putString(KEY_SEND_REFUSED, why).apply();
+        } else if (sp.contains(KEY_SEND_REFUSED)) {
+            sp.edit().remove(KEY_SEND_REFUSED).apply();
+        }
+    }
 
     /** Why the last override broadcast was refused, or null once one has gone through again. */
     static String sendRefusal(Context ctx) {
@@ -639,6 +691,7 @@ public final class FpsApplier {
 
     /** True when the phone itself is set to a low refresh rate (e.g. 60Hz "Standard"). */
     public static boolean isSystemRefreshTooLow(Context ctx) {
+        if (Backend.other(ctx) != null) return false;   // elsewhere that setting doesn't cap a request, and may be our own
         int v = getSystemRefreshSetting(ctx);
         return v > 0 && v < 90 && getMaxSupportedFps(ctx) >= 90;
     }
@@ -691,6 +744,7 @@ public final class FpsApplier {
             + "Panel max: " + getMaxSupportedFps(ctx) + "Hz | Target: " + getTargetFps(ctx) + "Hz"
             + " | Phone refresh setting: " + (getSystemRefreshSetting(ctx) > 0 ? getSystemRefreshSetting(ctx) + "Hz" : "unknown") + "\n"
             + "PowerKeeper: " + (isPowerKeeperInstalled(ctx) ? "found" : "missing")
+            + (Backend.other(ctx) == null ? "" : " | Method: " + Backend.other(ctx).id + " (experimental)")
             + " | Hyper120 v" + appVersion(ctx);
     }
 

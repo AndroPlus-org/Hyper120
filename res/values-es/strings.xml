@@ -363,15 +363,11 @@
     <string name="debloat_protected">Protegido</string>
     <string name="debloat_removed">Quitados</string>
     <string name="debloat_disable">Desactivar</string>
-    <string name="debloat_uninstall">Quitar del usuario</string>
     <string name="debloat_restore">Restaurar</string>
-    <string name="debloat_state_on">Activo</string>
     <string name="debloat_state_disabled">Desactivado</string>
     <string name="debloat_state_removed">Quitado</string>
     <string name="debloat_none_here">Nada de esta lista está en tu teléfono.</string>
     <string name="debloat_none_removed">Nada quitado ni desactivado aún.</string>
-    <string name="debloat_confirm_disable">¿Desactivar %s?</string>
-    <string name="debloat_confirm_uninstall">¿Quitar %s de tu usuario?</string>
     <string name="debloat_reversible">Reversible: Restaurar lo devuelve con sus datos.</string>
     <string name="debloat_danger_title">Paquete del sistema protegido</string>
     <string name="debloat_danger_body">%1$s forma parte de HyperOS. %2$s.\n\nSi el teléfono falla después, restáuralo en la pestaña Quitados o con: adb shell pm enable &lt;paquete&gt;. Hyper120 solo lo desactivará, nunca lo quitará.</string>

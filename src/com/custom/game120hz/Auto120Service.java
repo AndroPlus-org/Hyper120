@@ -51,6 +51,18 @@ public class Auto120Service extends Service {
         }
     };
 
+    /** Brands other than Xiaomi: follow the app in front, or ask again for the open game. */
+    private static final long FOLLOW_MS = 1500L;
+    private final Runnable follow = new Runnable() {
+        @Override
+        public void run() {
+            Backend b = Backend.other(Auto120Service.this);
+            if (b == null || (powerManager != null && !powerManager.isInteractive())) return;
+            b.tick(Auto120Service.this);
+            handler.postDelayed(this, FOLLOW_MS);
+        }
+    };
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -73,12 +85,15 @@ public class Auto120Service extends Service {
             public void onReceive(Context context, Intent intent) {
                 if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                     handler.removeCallbacks(periodicApply);
+                    handler.removeCallbacks(follow);
                     GameWatcher.pause();
                 } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                     FpsApplier.markServiceAlive(context);
                     applyInBackground(FpsApplier.loadPackages(context));
                     handler.removeCallbacks(periodicApply);
                     handler.postDelayed(periodicApply, REFRESH_INTERVAL_MS);
+                    handler.removeCallbacks(follow);
+                    handler.postDelayed(follow, FOLLOW_MS);
                     GameWatcher.resume();
                 }
             }
@@ -91,6 +106,7 @@ public class Auto120Service extends Service {
         added.addDataScheme("package");
         registerReceiver(packageReceiver, added);
         handler.post(periodicApply);
+        handler.postDelayed(follow, FOLLOW_MS);
         GameWatcher.start(this);
     }
 
@@ -115,7 +131,9 @@ public class Auto120Service extends Service {
         GameWatcher.stop();
         if (handler != null) {
             handler.removeCallbacks(periodicApply);
+            handler.removeCallbacks(follow);
         }
+        if (!refused && Backend.other(this) != null) Backend.other(this).release(this);
         if (screenReceiver != null) {
             unregisterReceiver(screenReceiver);
             unregisterReceiver(packageReceiver);

@@ -215,8 +215,8 @@ public class OnboardingActivity extends Activity {
         LinearLayout c = UiHelper.card(this);
         c.setPadding(dp(18), dp(16), dp(18), dp(16));
         c.setBackground(UiHelper.glassTint(this, 22, UiHelper.COL_WARN));
-        c.addView(UiHelper.text(this, getString(R.string.health_unsupported_title), 16, UiHelper.COL_WARN, UiHelper.TF_BOLD));
-        TextView b = UiHelper.text(this, getString(R.string.health_unsupported_body), 13.5f, UiHelper.COL_TEXT, UiHelper.TF_REGULAR);
+        c.addView(UiHelper.text(this, getString(Backend.get(this) == null ? R.string.health_unsupported_title : R.string.brand_experimental_title), 16, UiHelper.COL_WARN, UiHelper.TF_BOLD));
+        TextView b = UiHelper.text(this, getString(Backend.get(this) == null ? R.string.health_unsupported_body : R.string.brand_experimental_body), 13.5f, UiHelper.COL_TEXT, UiHelper.TF_REGULAR);
         b.setLineSpacing(dp(3), 1f);
         b.setPadding(0, dp(6), 0, 0);
         c.addView(b);
@@ -229,7 +229,7 @@ public class OnboardingActivity extends Activity {
     private void render() {
         timerHandler.removeCallbacks(supportTick);
         body.removeAllViews();
-        if (page == 0 && !FpsApplier.isPowerKeeperInstalled(this)) body.addView(otherPhone());
+        if (page == 0 && Backend.get(this) != Backend.POWERKEEPER) body.addView(otherPhone());
         if (page == 0 && updater) pageWhatsNew();
         else if (page == 0) pageIntro();
         else if (page == 1) pageRequirements();

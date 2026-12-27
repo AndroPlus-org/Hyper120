@@ -358,15 +358,11 @@
     <string name="debloat_protected">Protected</string>
     <string name="debloat_removed">Tinanggal</string>
     <string name="debloat_disable">I-disable</string>
-    <string name="debloat_uninstall">Alisin sa user</string>
     <string name="debloat_restore">I-restore</string>
-    <string name="debloat_state_on">Naka-enable</string>
     <string name="debloat_state_disabled">Naka-disable</string>
     <string name="debloat_state_removed">Tinanggal</string>
     <string name="debloat_none_here">Wala sa listahang ito ang nasa phone mo.</string>
     <string name="debloat_none_removed">Wala pang tinanggal o dinisable.</string>
-    <string name="debloat_confirm_disable">I-disable ang %s?</string>
-    <string name="debloat_confirm_uninstall">Alisin ang %s sa user mo?</string>
     <string name="debloat_reversible">Puwedeng ibalik: ibabalik ito ng Restore kasama ang data.</string>
     <string name="debloat_danger_title">Protected na system package</string>
     <string name="debloat_danger_body">Ang %1$s ay bahagi ng HyperOS mismo. %2$s.\n\nKung magloko ang phone pagkatapos nito, i-restore ito sa Tinanggal tab o gamit ang: adb shell pm enable &lt;package&gt;. Idi-disable lang ito ng Hyper120, hindi kailanman tatanggalin.</string>

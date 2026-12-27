@@ -362,15 +362,11 @@
     <string name="debloat_protected">Dilindungi</string>
     <string name="debloat_removed">Dihapus</string>
     <string name="debloat_disable">Nonaktifkan</string>
-    <string name="debloat_uninstall">Hapus untuk pengguna</string>
     <string name="debloat_restore">Pulihkan</string>
-    <string name="debloat_state_on">Aktif</string>
     <string name="debloat_state_disabled">Nonaktif</string>
     <string name="debloat_state_removed">Dihapus</string>
     <string name="debloat_none_here">Tidak ada dari daftar ini di ponsel kamu.</string>
     <string name="debloat_none_removed">Belum ada yang dihapus atau dinonaktifkan.</string>
-    <string name="debloat_confirm_disable">Nonaktifkan %s?</string>
-    <string name="debloat_confirm_uninstall">Hapus %s untuk pengguna kamu?</string>
     <string name="debloat_reversible">Bisa dibatalkan: Pulihkan mengembalikannya beserta datanya.</string>
     <string name="debloat_danger_title">Paket sistem dilindungi</string>
     <string name="debloat_danger_body">%1$s adalah bagian dari HyperOS. %2$s.\n\nJika ponsel bermasalah setelah ini, pulihkan dari tab Dihapus atau dengan: adb shell pm enable &lt;paket&gt;. Hyper120 hanya menonaktifkan, tidak pernah menghapus.</string>

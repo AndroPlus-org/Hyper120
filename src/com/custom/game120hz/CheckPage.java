@@ -111,8 +111,8 @@ final class CheckPage implements Choreographer.FrameCallback {
         tDisplay = Tabs.tile(a, R.drawable.ui_display, UiHelper.COL_PRIMARY, s(R.string.stat_display), "--", null);
         tTesting = Tabs.tile(a, R.drawable.ui_gauge, UiHelper.COL_ACCENT_2, s(R.string.stat_testing), s(R.string.hz_value, testFps), null);
         View tPanel = Tabs.tile(a, R.drawable.ui_phone, 0xFFA78BFA, s(R.string.stat_panel), s(R.string.hz_value, maxHz), null);
-        boolean pk = FpsApplier.isPowerKeeperInstalled(a);
-        View tPk = Tabs.tile(a, R.drawable.ui_gamepad, pk ? UiHelper.COL_TEAL : UiHelper.COL_WARN, s(R.string.stat_pk),
+        boolean pk = FpsApplier.isSupported(a);
+        View tPk = Tabs.tile(a, R.drawable.ui_gamepad, pk ? UiHelper.COL_TEAL : UiHelper.COL_WARN, Backend.other(a) != null ? Backend.other(a).label : s(R.string.stat_pk),
             s(pk ? R.string.found : R.string.missing), null);
         root.addView(Tabs.grid(a, 2, tDisplay, tTesting, tPanel, tPk));
 
@@ -161,7 +161,8 @@ final class CheckPage implements Choreographer.FrameCallback {
         current = null;
     }
 
-    private void setWindowRate(int fps) {
+    private void setWindowRate(int target) {
+        int fps = Backend.windowRate(a, target);
         try {
             android.view.WindowManager.LayoutParams lp = a.getWindow().getAttributes();
             lp.preferredDisplayModeId = 0;
@@ -247,8 +248,8 @@ final class CheckPage implements Choreographer.FrameCallback {
         if (collectedNs < 1_500_000_000L) return;
         setReportReady(reportReady(collectedNs, measuredFps));
         Tabs.valueOf(tDisplay).setText(s(R.string.hz_value, Math.round(displayHz)));
-        boolean high = displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
-        if (!FpsApplier.isPowerKeeperInstalled(a)) {
+        boolean high = !Backend.refused(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
+        if (!FpsApplier.isSupported(a)) {
             UiHelper.setChip(a, chip, s(R.string.v_not_supported), UiHelper.COL_WARN);
             verdict.setText(s(R.string.v_not_supported_body));
         } else if (expected <= 60) {
@@ -290,7 +291,7 @@ final class CheckPage implements Choreographer.FrameCallback {
     }
 
     private void openIssue() {
-        if (!FpsApplier.isPowerKeeperInstalled(a)) {
+        if (!FpsApplier.isSupported(a)) {
             Toast.makeText(a, s(R.string.report_blocked_unsupported), Toast.LENGTH_LONG).show();
             return;
         }

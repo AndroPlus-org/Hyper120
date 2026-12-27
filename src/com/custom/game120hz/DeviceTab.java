@@ -79,7 +79,7 @@ final class DeviceTab {
         tRam = Tabs.tile(a, R.drawable.ui_cpu, UiHelper.COL_ACCENT_2, "RAM", "", details);
         tStorage = Tabs.tile(a, R.drawable.ui_layers, 0xFFA78BFA, s(R.string.dev_storage), "", details);
         tSoc = Tabs.tile(a, R.drawable.ui_cpu, 0xFF818CF8, s(R.string.dev_soc), chipName(phone), details);
-        boolean pk = DeviceInfo.version(a, "com.miui.powerkeeper") != null;
+        boolean pk = FpsApplier.isSupported(a);
         if (pk) {   // without PowerKeeper nothing can work, so that comes first
             int up = phone == null ? 0 : phone.optInt("works"), n = phone == null ? 0 : phone.optInt("reports");
             tStack = Tabs.tile(a, R.drawable.ui_flag, n == 0 ? UiHelper.COL_PRIMARY : Phones.reportColor(phone), s(R.string.phones_tile),

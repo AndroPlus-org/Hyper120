@@ -355,15 +355,11 @@
     <string name="debloat_protected">Được bảo vệ</string>
     <string name="debloat_removed">Đã gỡ</string>
     <string name="debloat_disable">Tắt</string>
-    <string name="debloat_uninstall">Gỡ cho người dùng</string>
     <string name="debloat_restore">Khôi phục</string>
-    <string name="debloat_state_on">Đang bật</string>
     <string name="debloat_state_disabled">Đã tắt</string>
     <string name="debloat_state_removed">Đã gỡ</string>
     <string name="debloat_none_here">Máy bạn không có mục nào trong danh sách này.</string>
     <string name="debloat_none_removed">Chưa gỡ hay tắt gì.</string>
-    <string name="debloat_confirm_disable">Tắt %s?</string>
-    <string name="debloat_confirm_uninstall">Gỡ %s cho người dùng của bạn?</string>
     <string name="debloat_reversible">Hoàn tác được: Khôi phục sẽ đưa lại kèm dữ liệu.</string>
     <string name="debloat_danger_title">Gói hệ thống được bảo vệ</string>
     <string name="debloat_danger_body">%1$s là một phần của chính HyperOS. %2$s.\n\nNếu máy hoạt động bất thường sau đó, hãy khôi phục từ tab Đã gỡ hoặc bằng: adb shell pm enable &lt;package&gt;. Hyper120 chỉ tắt, không bao giờ gỡ.</string>

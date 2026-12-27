@@ -358,15 +358,11 @@
     <string name="debloat_protected">प्रोटेक्टेड</string>
     <string name="debloat_removed">हटाया गया</string>
     <string name="debloat_disable">बंद करें</string>
-    <string name="debloat_uninstall">यूज़र से हटाएँ</string>
     <string name="debloat_restore">रीस्टोर</string>
-    <string name="debloat_state_on">चालू</string>
     <string name="debloat_state_disabled">बंद</string>
     <string name="debloat_state_removed">हटाया गया</string>
     <string name="debloat_none_here">इस लिस्ट का कुछ भी आपके फ़ोन पर नहीं है।</string>
     <string name="debloat_none_removed">अभी कुछ हटाया या बंद नहीं किया।</string>
-    <string name="debloat_confirm_disable">%s बंद करें?</string>
-    <string name="debloat_confirm_uninstall">अपने यूज़र के लिए %s हटाएँ?</string>
     <string name="debloat_reversible">वापस हो सकता है: रीस्टोर इसे डेटा के साथ लौटाता है।</string>
     <string name="debloat_danger_title">प्रोटेक्टेड सिस्टम पैकेज</string>
     <string name="debloat_danger_body">%1$s खुद HyperOS का हिस्सा है। %2$s.\n\nअगर इसके बाद फ़ोन गड़बड़ करे, तो इसे हटाया गया टैब से या इस कमांड से रीस्टोर करें: adb shell pm enable &lt;package&gt;. Hyper120 इसे सिर्फ़ बंद करेगा, कभी हटाएगा नहीं।</string>
